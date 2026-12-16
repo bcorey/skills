@@ -45,7 +45,10 @@ Before adding a struct field, consider whether generalizing an existing field co
 
 ## Ownership
 
-- Prefer taking ownership and returning a new value over mutating through `&mut` when practical
+- Never use mutable output parameters such as `&mut Vec<T>` to return
+  newly computed values. Return `Vec<T>` or `Result<Vec<T>, E>` instead.
+- Reserve `&mut` for operations whose purpose is modifying existing state,
+  such as drawing onto an image.
 
 ## Error handling
 
@@ -72,3 +75,9 @@ Before adding a struct field, consider whether generalizing an existing field co
 - Implement `FromStr` only when a caller needs to parse text into the enum
 - Implement `Display` only when a caller needs to format the enum as text
 - If a CLI only reads a mode from an argument, implement `FromStr` alone
+
+## Before finishing
+
+- Review every added or modified function signature against this skill.
+- For every `&mut` parameter, verify that mutation is intrinsic to the
+  operation. Otherwise, refactor it to return an owned value.
