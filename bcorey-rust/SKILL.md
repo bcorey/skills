@@ -3,11 +3,19 @@ name: bcorey-rust
 description: Apply the user's Rust design preferences whenever writing, editing, or refactoring Rust code, including snippets and changes to .rs files.
 ---
 
+## Start with the caller
+
+- Apply every guideline below only to behavior a real caller needs
+- Before adding an API or abstraction, identify the existing caller or the caller being implemented in this change
+- Keep the implementation as simple as that use allows and skip speculative conveniences
+
 Always optimize the design for the happy path.
 Avoid `Option` and use types to catch problems at compile time whenever possible.
 Before adding a struct field, consider whether generalizing an existing field could cover the new case.
 
 ## API design
+
+- Add a public getter only when an external caller needs to read that field
 
 - Prefer descriptive enums over boolean parameters to make calls like `render(true, false)` self-explanatory
 - When borrowing, prefer `&[T]` and `&str` over `&Vec<T>` and `&String`
@@ -49,16 +57,18 @@ Before adding a struct field, consider whether generalizing an existing field co
 
 ## Standard traits
 
-- Implement standard traits such as `Default`, `AsRef`, and `Iterator` where their semantics fit the type
+- Implement standard traits such as `Default`, `AsRef`, and `Iterator` only when a caller needs them and their semantics fit the type
 - Prefer `#[derive(...)]` over handwritten implementations when the derived semantics are correct
 
 ## Type conversions
 
+- Implement only the conversion directions callers use
+
 - For infallible conversions, implement `From<Source> for Destination` and put the mapping in the trait implementation so callers can use `Destination::from(source)` or `source.into()`
 - For fallible conversions, implement `TryFrom<Source> for Destination` and keep the mapping in the trait implementation so callers can use `Destination::try_from(source)` or `source.try_into()`
 
-## Reusable enum conversions
+## Enum text conversions
 
-- Implement `FromStr` on the enum for parsing `&str` or `String` via `.parse()`
-- Implement `Display` for the reverse mapping via `.to_string()`
-- Keep the mapping in the trait implementations so all callers can reuse it
+- Implement `FromStr` only when a caller needs to parse text into the enum
+- Implement `Display` only when a caller needs to format the enum as text
+- If a CLI only reads a mode from an argument, implement `FromStr` alone
