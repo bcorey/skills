@@ -47,8 +47,9 @@ Before adding a struct field, consider whether generalizing an existing field co
 
 - Never use mutable output parameters such as `&mut Vec<T>` to return
   newly computed values. Return `Vec<T>` or `Result<Vec<T>, E>` instead.
-- Reserve `&mut` for operations whose purpose is modifying existing state,
-  such as drawing onto an image.
+- Avoid side effects and never mutate caller-owned data through a reference.
+- When mutation is necessary, take ownership of the value, mutate it locally,
+  and return the modified value, for example `fn draw(mut image: Image) -> Image`.
 
 ## Error handling
 
@@ -79,5 +80,6 @@ Before adding a struct field, consider whether generalizing an existing field co
 ## Before finishing
 
 - Review every added or modified function signature against this skill.
-- For every `&mut` parameter, verify that mutation is intrinsic to the
-  operation. Otherwise, refactor it to return an owned value.
+- Check each changed function for side effects and remove unnecessary ones.
+- Replace mutable input references, including `&mut self`, with owned values
+  and verify that each modified input is returned to the caller.
